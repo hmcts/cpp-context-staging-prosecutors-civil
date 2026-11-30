@@ -35,9 +35,9 @@
     },
     "observedEthnicity": {
       "type": "number",
-      "description": "",
-      "minLength": 1,
-      "maxLength": 1
+      "description": "Observed Ethnicity Code",
+      "minimum": 0,
+      "maximum": 6
     },
     "ethnicity": {
       "type": "string",

@@ -52,7 +52,7 @@ class ProsecutionCaseFileFieldToCsvColumnTest {
             "cpsDefendantId", "asn", "courtApplicationId", "organisationName", "listDefendantRequests",
             // inline keys in validation rules
             "offenceCode", "offenceSequenceNo", "dateOfBirth", "dob", "chargeDate", "offenceInEffectDates",
-            "daysOverdue", "referralReasonId", "caseInSession", "groupProsecutions.size");
+            "daysOverdue", "referralReasonId", "caseInSession", "groupProsecutions.size", "hearing.date.in.the.past");
 
     /**
      * Keys with no complaints-template column; the error report shows them unchanged.
@@ -109,6 +109,8 @@ class ProsecutionCaseFileFieldToCsvColumnTest {
                 ProsecutionCaseFileFieldToCsvColumn.toCsvColumn("individual_personalInformation_address_postcode"));
         assertEquals(Optional.of(SummonsProsecutionCsvColumns.PARENT_GUARDIAN_INDIVIDUAL_DATE_OF_BIRTH),
                 ProsecutionCaseFileFieldToCsvColumn.toCsvColumn("individual_parentGuardianInformation_dateOfBirth"));
+        assertEquals(Optional.of(SummonsProsecutionCsvColumns.HEARING_DATE_OF_HEARING),
+                ProsecutionCaseFileFieldToCsvColumn.toCsvColumn("DATE_OF_HEARING_IN_THE_PAST", "hearing.date.in.the.past"));
     }
 
     @Test

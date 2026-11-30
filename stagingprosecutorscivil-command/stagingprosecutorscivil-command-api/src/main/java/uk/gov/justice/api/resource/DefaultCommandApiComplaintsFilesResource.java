@@ -218,7 +218,8 @@ public class DefaultCommandApiComplaintsFilesResource implements CommandApiCompl
             return List.of();
         } catch (JsonSchemaValidationException e) {
             LOGGER.info("Complaints CSV file failed schema validation: {}", e.getMessage());
-            return SummonsSchemaViolationMapper.map(e, conversionResult.getConvertedRows(), json);
+            return SummonsSchemaViolationMapper.map(e, conversionResult.getConvertedRows(),
+                    conversionResult.getFirstRowCaseReference(), json);
         }
     }
 

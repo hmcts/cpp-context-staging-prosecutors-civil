@@ -85,6 +85,7 @@ public final class ProsecutionCaseFileFieldToCsvColumn {
         mapping.put("prosecutingAuthority", PROSECUTING_AUTHORITY);
         mapping.put("initialHearing_courtHearingLocation", HEARING_COURT_HEARING_LOCATION);
         mapping.put("initialHearing_dateOfHearing", HEARING_DATE_OF_HEARING);
+        mapping.put("hearing.date.in.the.past", HEARING_DATE_OF_HEARING); // inline key of DATE_OF_HEARING_IN_THE_PAST
 
         // case
         mapping.put("summonsCode", CASE_SUMMONS_CODE);

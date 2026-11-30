@@ -1,0 +1,2 @@
+Reference,Error Type,Error Code,Field,Value
+D1,Defendant,DATE_OF_HEARING_IN_THE_PAST,hearingDetails.dateOfHearing,2026-05-05

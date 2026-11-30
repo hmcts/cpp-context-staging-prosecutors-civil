@@ -18,15 +18,18 @@ import java.util.Optional;
 public final class ComplaintsFileConversionResult {
 
     private final String prosecutingAuthority;
+    private final String firstRowCaseReference;
     private final Summons summons;
     private final List<ConvertedRow> convertedRows;
     private final List<ComplaintsFileValidationError> errors;
 
     public ComplaintsFileConversionResult(final String prosecutingAuthority,
+                                          final String firstRowCaseReference,
                                           final Summons summons,
                                           final List<ConvertedRow> convertedRows,
                                           final List<ComplaintsFileValidationError> errors) {
         this.prosecutingAuthority = prosecutingAuthority;
+        this.firstRowCaseReference = firstRowCaseReference;
         this.summons = summons;
         this.convertedRows = unmodifiableList(convertedRows);
         this.errors = unmodifiableList(errors);
@@ -38,6 +41,15 @@ public final class ComplaintsFileConversionResult {
      */
     public String getProsecutingAuthority() {
         return prosecutingAuthority;
+    }
+
+    /**
+     * Row 1's {@code case.urn}, whether or not row 1 converted - submission-level problems
+     * ({@code prosecutingAuthority}, {@code hearingDetails.*}) are read from row 1 and reported
+     * against this reference. {@code null} when row 1 has no URN.
+     */
+    public String getFirstRowCaseReference() {
+        return firstRowCaseReference;
     }
 
     /**
