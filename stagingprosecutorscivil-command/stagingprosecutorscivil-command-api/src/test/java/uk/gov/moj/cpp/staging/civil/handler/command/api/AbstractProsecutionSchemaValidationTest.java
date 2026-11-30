@@ -22,6 +22,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
+import org.junit.jupiter.params.provider.ValueSource;
 
 /**
  * Common schema validation tests shared by both charge-prosecution and summons-prosecution.
@@ -100,6 +101,22 @@ abstract class AbstractProsecutionSchemaValidationTest extends SchemaValidationT
     @DisplayName("Valid youth defendant — organisation parent/guardian (e.g. local authority) with address present and valid")
     void testValidYouthOrganisationParentGuardianRequest() {
         assertDoesNotThrow(() -> schema.validate(loadJson(VALID_YOUTH_ORGANISATION_PARENT_GUARDIAN_REQUEST)));
+    }
+
+    @DisplayName("observedEthnicity boundary values 0 and 6 are accepted for the defendant and the parent/guardian")
+    @ParameterizedTest(name = "observedEthnicity {0}")
+    @ValueSource(ints = {0, 6})
+    void testObservedEthnicityBoundaryValuesAreAccepted(final int observedEthnicity) {
+        assertNoViolationOn(schema, base().set(observedEthnicity, INDIVIDUAL + ".observedEthnicity").build(), "observedEthnicity");
+        assertNoViolationOn(schema, baseYouthIndividualParentGuardian()
+                .set(observedEthnicity, PG_INDIVIDUAL + ".observedEthnicity").build(), "observedEthnicity");
+    }
+
+    @Test
+    @DisplayName("parentGuardian individual: selfDefinedEthnicity of 2 characters is accepted")
+    void testParentGuardianSelfDefinedEthnicityOfTwoCharactersIsAccepted() {
+        assertNoViolationOn(schema, baseYouthIndividualParentGuardian()
+                .set("W1", PG_INDIVIDUAL + ".selfDefinedEthnicity").build(), "selfDefinedEthnicity");
     }
 
     @Test
@@ -427,6 +444,14 @@ abstract class AbstractProsecutionSchemaValidationTest extends SchemaValidationT
                         "individual: nationalInsuranceNumber 6 characters is below minLength of 9",
                         base().set("AB1234", INDIVIDUAL + ".nationalInsuranceNumber").build(),
                         List.of("nationalInsuranceNumber", "minLength")),
+                Arguments.of(
+                        "individual: observedEthnicity 7 is above the maximum of 6",
+                        base().set(7, INDIVIDUAL + ".observedEthnicity").build(),
+                        List.of("observedEthnicity", "is not less or equal to 6")),
+                Arguments.of(
+                        "individual: observedEthnicity -1 is below the minimum of 0",
+                        base().set(-1, INDIVIDUAL + ".observedEthnicity").build(),
+                        List.of("observedEthnicity", "is not greater or equal to 0")),
 
                 // optional name-details fields — length constraints
                 Arguments.of(
@@ -491,7 +516,20 @@ abstract class AbstractProsecutionSchemaValidationTest extends SchemaValidationT
                 Arguments.of(
                         "parentGuardian nameDetails: title 'Dr' does not match pattern — only Mr, Mrs, Ms, Miss allowed",
                         baseYouthIndividualParentGuardian().set("Dr", PG_NAME_DETAILS + ".title").build(),
-                        List.of("title", "does not match pattern"))
+                        List.of("title", "does not match pattern")),
+
+                Arguments.of(
+                        "parentGuardian individual: observedEthnicity 7 is above the maximum of 6",
+                        baseYouthIndividualParentGuardian().set(7, PG_INDIVIDUAL + ".observedEthnicity").build(),
+                        List.of("observedEthnicity", "is not less or equal to 6")),
+                Arguments.of(
+                        "parentGuardian individual: observedEthnicity -1 is below the minimum of 0",
+                        baseYouthIndividualParentGuardian().set(-1, PG_INDIVIDUAL + ".observedEthnicity").build(),
+                        List.of("observedEthnicity", "is not greater or equal to 0")),
+                Arguments.of(
+                        "parentGuardian individual: selfDefinedEthnicity 'ABC' has 3 characters — maxLength is 2",
+                        baseYouthIndividualParentGuardian().set("ABC", PG_INDIVIDUAL + ".selfDefinedEthnicity").build(),
+                        List.of("selfDefinedEthnicity", "maxLength"))
         );
     }
 

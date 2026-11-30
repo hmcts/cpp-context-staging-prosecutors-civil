@@ -294,7 +294,7 @@ public class SummonsProsecutionCsvToJsonConverter {
                             .build()
                     : null;
 
-            return new ComplaintsFileConversionResult(prosecutingAuthority, summons, convertedRows, errors);
+            return new ComplaintsFileConversionResult(prosecutingAuthority, firstRow.caseReference, summons, convertedRows, errors);
         }
     }
 

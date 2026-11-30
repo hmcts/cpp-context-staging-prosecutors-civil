@@ -56,13 +56,8 @@ import org.junit.jupiter.api.Test;
 public class ComplaintsFilesUploadIT {
 
     private static final String COMPLAINTS_CSV = "payload/complaints/complaints-summons-prosecution.csv";
-    private static final String COMPLAINTS_CSV_MISSING_SUMMONS_CODE = "payload/complaints/complaints-summons-prosecution-missing-summons-code.csv";
-    private static final String COMPLAINTS_CSV_INVALID_SUMMONS_CODE = "payload/complaints/complaints-summons-prosecution-invalid-summons-code.csv";
-    private static final String COMPLAINTS_CSV_DUPLICATE_URN = "payload/complaints/complaints-summons-prosecution-duplicate-urn.csv";
+    private static final String COMPLAINTS_CSV_SCHEMA_ERRORS = "payload/complaints/complaints-summons-prosecution-schema-errors.csv";
     private static final String COMPLAINTS_CSV_HEADER_ONLY = "payload/complaints/complaints-summons-prosecution-header-only.csv";
-    private static final String COMPLAINTS_CSV_INVALID_DATE_OF_BIRTH = "payload/complaints/complaints-summons-prosecution-invalid-date-of-birth.csv";
-    private static final String COMPLAINTS_CSV_HEARING_DETAILS_BLANK_IN_EVERY_ROW = "payload/complaints/complaints-summons-prosecution-hearing-details-blank-in-every-row.csv";
-    private static final String COMPLAINTS_CSV_INCONSISTENT_SUBMISSION_LEVEL_COLUMNS = "payload/complaints/complaints-summons-prosecution-inconsistent-submission-level-columns.csv";
     private static final String CSV_OUCODE = "GAAAA01";
     private static final String PROSECUTOR_SHORT_NAME = "DVLA";
     private static final String LEGAL_ADVISERS_GROUP_NAME = "Legal Advisers";
@@ -304,52 +299,35 @@ public class ComplaintsFilesUploadIT {
     }
 
     @Test
-    public void shouldAcceptUploadAndReportBlankRequiredColumnInErrorReport() throws IOException {
+    public void shouldReportEverySchemaErrorInTheFileInOneErrorReport() throws IOException {
         // CAD-1528 AC1: a file that uploads but fails schema validation is tracked as a FAILED
-        // submission whose error report lists the problem, instead of a synchronous 400.
+        // submission whose error report lists every problem in the file, instead of a synchronous 400.
+        //
+        // complaints-summons-prosecution-schema-errors.csv - each row breaks one thing:
+        //   every row - prosecutingAuthority GAAAA01X (too long; schema error reported once against row 1)
+        //             - hearingDetails.timeOfHearing blank (reported against every row)
+        //   row 1     - defendant.individual.dateOfBirth 31/02/1990, so row 1 is not converted - the
+        //               prosecutingAuthority error must still carry row 1's case URN
+        //   row 2     - case.summonsCode blank
+        //   row 3     - case.summonsCode X (not an allowed value)
+        //   row 4     - defendant.individual.observedEthnicity 7 (allowed 0-6)
+        //   row 5     - case.urn repeats row 4's (so rows 4 and 5 both appear as SCIV00004 in the report)
+        //   row 6     - hearingDetails.courtHearingLocation and dateOfHearing differ from row 1's
         wiremockUtils.stubUserGroupsWithProsecutingAuthority(PROSECUTOR_SHORT_NAME);
         wiremockUtils.stubReferenceDataProsecutorByOuCode(PROSECUTOR_SHORT_NAME);
 
-        final HttpResponse response = sendComplaintsFileUploadRequest(getFileFrom(COMPLAINTS_CSV_MISSING_SUMMONS_CODE), randomUUID().toString());
+        final HttpResponse response = sendComplaintsFileUploadRequest(getFileFrom(COMPLAINTS_CSV_SCHEMA_ERRORS), randomUUID().toString());
 
         assertThat(response.getStatusLine().getStatusCode(), is(ACCEPTED.getStatusCode()));
         final UUID submissionId = extractSubmissionId(response);
         final Submission submission = pollForSubmissionWithAdditionalInfo(submissionId, SubmissionStatus.FAILED);
         assertThat(submission.getProsecutingAuthority(), is(PROSECUTOR_SHORT_NAME));
 
-        assertThat(errorReportFor(submissionId), is(readExpectedCsv("payload/error-reports/complaints-missing-summons-code.csv")));
+        assertThat(errorReportFor(submissionId), is(readExpectedCsv("payload/error-reports/complaints-schema-errors.csv")));
     }
 
     @Test
-    public void shouldAcceptUploadAndReportSchemaViolationInErrorReport() throws IOException {
-        wiremockUtils.stubUserGroupsWithProsecutingAuthority(PROSECUTOR_SHORT_NAME);
-        wiremockUtils.stubReferenceDataProsecutorByOuCode(PROSECUTOR_SHORT_NAME);
-
-        final HttpResponse response = sendComplaintsFileUploadRequest(getFileFrom(COMPLAINTS_CSV_INVALID_SUMMONS_CODE), randomUUID().toString());
-
-        assertThat(response.getStatusLine().getStatusCode(), is(ACCEPTED.getStatusCode()));
-        final UUID submissionId = extractSubmissionId(response);
-        pollForSubmissionWithAdditionalInfo(submissionId, SubmissionStatus.FAILED);
-
-        assertThat(errorReportFor(submissionId), is(readExpectedCsv("payload/error-reports/complaints-invalid-summons-code.csv")));
-    }
-
-    @Test
-    public void shouldReportDefendantColumnSchemaErrorAsDefendantErrorAgainstProsecutorDefendantId() throws IOException {
-        wiremockUtils.stubUserGroupsWithProsecutingAuthority(PROSECUTOR_SHORT_NAME);
-        wiremockUtils.stubReferenceDataProsecutorByOuCode(PROSECUTOR_SHORT_NAME);
-
-        final HttpResponse response = sendComplaintsFileUploadRequest(getFileFrom(COMPLAINTS_CSV_INVALID_DATE_OF_BIRTH), randomUUID().toString());
-
-        assertThat(response.getStatusLine().getStatusCode(), is(ACCEPTED.getStatusCode()));
-        final UUID submissionId = extractSubmissionId(response);
-        pollForSubmissionWithAdditionalInfo(submissionId, SubmissionStatus.FAILED);
-
-        assertThat(errorReportFor(submissionId), is(readExpectedCsv("payload/error-reports/complaints-invalid-date-of-birth.csv")));
-    }
-
-    @Test
-    public void shouldReportProsecutionCaseFileBusinessErrorKeyAsTemplateColumnForComplaintsFileUpload() throws IOException {
+    public void shouldReportProsecutionCaseFileBusinessErrorKeysAsTemplateColumns() throws IOException {
         wiremockUtils.stubUserGroupsWithProsecutingAuthority(PROSECUTOR_SHORT_NAME);
         wiremockUtils.stubReferenceDataProsecutorByOuCode(PROSECUTOR_SHORT_NAME);
 
@@ -359,7 +337,7 @@ public class ComplaintsFilesUploadIT {
         final UUID submissionId = extractSubmissionId(response);
         pollForSubmission(submissionId, SubmissionStatus.PENDING);
 
-        final JsonObject rejectedEvent = asJsonObject("payload/events/civil-prosecution-rejected-offence-code-not-supported.json",
+        final JsonObject rejectedEvent = asJsonObject("payload/events/civil-prosecution-rejected-business-errors.json",
                 Map.of("%CASE_ID%", randomUUID().toString(), "%SUBMISSION_ID%", submissionId.toString()));
         messageProducerClientPublic.sendMessage(
                 PUBLIC_EVENT_PCF_CIVIL_PROSECUTION_REJECTED,
@@ -367,8 +345,10 @@ public class ComplaintsFilesUploadIT {
 
         pollForSubmissionWithAdditionalInfo(submissionId, SubmissionStatus.FAILED);
 
-        // prosecutioncasefile's key offence_offenceCode is reported as the template column the user uploaded
-        assertThat(errorReportFor(submissionId), is(readExpectedCsv("payload/error-reports/complaints-offence-code-not-supported.csv")));
+        // prosecutioncasefile's keys are reported as the template columns the user uploaded:
+        // offence_offenceCode -> offence.offenceDetails.cjsOffenceCode,
+        // hearing.date.in.the.past -> hearingDetails.dateOfHearing
+        assertThat(errorReportFor(submissionId), is(readExpectedCsv("payload/error-reports/complaints-business-errors.csv")));
     }
 
     @Test
@@ -395,53 +375,6 @@ public class ComplaintsFilesUploadIT {
 
         final UUID submissionId = extractSubmissionId(response);
         pollForSubmission(submissionId, SubmissionStatus.PENDING);
-    }
-
-    @Test
-    public void shouldAcceptUploadAndReportDuplicateCaseUrnInErrorReport() throws IOException {
-        // Each row represents a single case/defendant - there is no multi-defendant-per-case
-        // flow in scope, so a case.urn must be unique across the rows of a single uploaded file.
-        // The repeated row is reported in the error report; the file is not sent downstream.
-        wiremockUtils.stubUserGroupsWithProsecutingAuthority(PROSECUTOR_SHORT_NAME);
-        wiremockUtils.stubReferenceDataProsecutorByOuCode(PROSECUTOR_SHORT_NAME);
-
-        final HttpResponse response = sendComplaintsFileUploadRequest(getFileFrom(COMPLAINTS_CSV_DUPLICATE_URN), randomUUID().toString());
-
-        assertThat(response.getStatusLine().getStatusCode(), is(ACCEPTED.getStatusCode()));
-        final UUID submissionId = extractSubmissionId(response);
-        pollForSubmissionWithAdditionalInfo(submissionId, SubmissionStatus.FAILED);
-
-        assertThat(errorReportFor(submissionId), is(readExpectedCsv("payload/error-reports/complaints-duplicate-urn.csv")));
-    }
-
-    @Test
-    public void shouldReportBlankHearingDetailsAgainstEveryRowInErrorReport() throws IOException {
-        // hearingDetails.* are read from row 1 for the whole file, but every row must still fill them in
-        wiremockUtils.stubUserGroupsWithProsecutingAuthority(PROSECUTOR_SHORT_NAME);
-        wiremockUtils.stubReferenceDataProsecutorByOuCode(PROSECUTOR_SHORT_NAME);
-
-        final HttpResponse response = sendComplaintsFileUploadRequest(getFileFrom(COMPLAINTS_CSV_HEARING_DETAILS_BLANK_IN_EVERY_ROW), randomUUID().toString());
-
-        assertThat(response.getStatusLine().getStatusCode(), is(ACCEPTED.getStatusCode()));
-        final UUID submissionId = extractSubmissionId(response);
-        pollForSubmissionWithAdditionalInfo(submissionId, SubmissionStatus.FAILED);
-
-        assertThat(errorReportFor(submissionId), is(readExpectedCsv("payload/error-reports/complaints-hearing-details-blank-in-every-row.csv")));
-    }
-
-    @Test
-    public void shouldReportSubmissionLevelValuesThatDifferFromRowOneInErrorReport() throws IOException {
-        // prosecutingAuthority and hearingDetails.* must hold row 1's value in every row
-        wiremockUtils.stubUserGroupsWithProsecutingAuthority(PROSECUTOR_SHORT_NAME);
-        wiremockUtils.stubReferenceDataProsecutorByOuCode(PROSECUTOR_SHORT_NAME);
-
-        final HttpResponse response = sendComplaintsFileUploadRequest(getFileFrom(COMPLAINTS_CSV_INCONSISTENT_SUBMISSION_LEVEL_COLUMNS), randomUUID().toString());
-
-        assertThat(response.getStatusLine().getStatusCode(), is(ACCEPTED.getStatusCode()));
-        final UUID submissionId = extractSubmissionId(response);
-        pollForSubmissionWithAdditionalInfo(submissionId, SubmissionStatus.FAILED);
-
-        assertThat(errorReportFor(submissionId), is(readExpectedCsv("payload/error-reports/complaints-inconsistent-submission-level-columns.csv")));
     }
 
     @Test

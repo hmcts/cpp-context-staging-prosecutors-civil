@@ -73,7 +73,7 @@ class SummonsSchemaViolationMapperTest {
                                                 "offenceDetails", object("offenceWording", "far too long"))))))));
 
         final List<ComplaintsFileValidationError> errors =
-                SummonsSchemaViolationMapper.map(schemaFailureFor(summons), CONVERTED_ROWS, summons.toString());
+                SummonsSchemaViolationMapper.map(schemaFailureFor(summons), CONVERTED_ROWS, "SCIV00001", summons.toString());
 
         assertThat(errors, containsInAnyOrder(
                 error(1L, "SCIV00001", INVALID_VALUE, "hearingDetails.timeOfHearing", "9am"),
@@ -94,7 +94,7 @@ class SummonsSchemaViolationMapperTest {
                                 "defendantDetails", object("asn", "TOOLONGASN"))))));
 
         final List<ComplaintsFileValidationError> errors =
-                SummonsSchemaViolationMapper.map(schemaFailureFor(summons), CONVERTED_ROWS, summons.toString());
+                SummonsSchemaViolationMapper.map(schemaFailureFor(summons), CONVERTED_ROWS, "SCIV00001", summons.toString());
 
         assertThat(errors, containsInAnyOrder(
                 allOf(hasProperty("field", is("hearingDetails.timeOfHearing")), hasProperty("defendantReference", nullValue())),
@@ -106,7 +106,7 @@ class SummonsSchemaViolationMapperTest {
         final JSONObject summons = object("prosecutionCases", array(object("summonsCode", "AB")));
 
         final List<ComplaintsFileValidationError> errors =
-                SummonsSchemaViolationMapper.map(schemaFailureFor(summons), CONVERTED_ROWS, summons.toString());
+                SummonsSchemaViolationMapper.map(schemaFailureFor(summons), CONVERTED_ROWS, "SCIV00001", summons.toString());
 
         assertThat(errors.size(), is(1));
         assertThat(errors.get(0).getMessage(), startsWith("Row 1: 'case.summonsCode' "));
@@ -120,15 +120,15 @@ class SummonsSchemaViolationMapperTest {
         final List<ConvertedRow> rowOneFailedConversion = List.of(new ConvertedRow(2L, "SCIV00002", "DEF00002"));
 
         final List<ComplaintsFileValidationError> errors =
-                SummonsSchemaViolationMapper.map(schemaFailureFor(summons), rowOneFailedConversion, summons.toString());
+                SummonsSchemaViolationMapper.map(schemaFailureFor(summons), rowOneFailedConversion, "SCIV00001", summons.toString());
 
-        assertThat(errors, contains(error(1L, null, INVALID_VALUE, "hearingDetails.timeOfHearing", "9am")));
+        assertThat(errors, contains(error(1L, "SCIV00001", INVALID_VALUE, "hearingDetails.timeOfHearing", "9am")));
     }
 
     @Test
     void reportsASingleGenericErrorWhenTheFailureCarriesNoViolationDetail() {
         final List<ComplaintsFileValidationError> errors = SummonsSchemaViolationMapper.map(
-                new JsonSchemaValidationException("schema unavailable"), CONVERTED_ROWS, object().toString());
+                new JsonSchemaValidationException("schema unavailable"), CONVERTED_ROWS, "SCIV00001", object().toString());
 
         assertThat(errors.size(), is(1));
         assertThat(errors.get(0).getRowNumber(), is(1L));

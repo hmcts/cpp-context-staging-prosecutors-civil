@@ -704,6 +704,17 @@ class SummonsProsecutionCsvToJsonConverterTest {
     }
 
     @Test
+    void convertKeepsRowOnesCaseReferenceForSubmissionLevelErrorsEvenWhenRowOneDoesNotConvert() throws IOException {
+        final String csv = buildCsv(Map.of(
+                SummonsProsecutionCsvColumns.DEFENDANT_TYPE, "PERSON"));
+
+        final ComplaintsFileConversionResult result = converter.convert(new StringReader(csv));
+
+        assertTrue(result.getSummons().isEmpty());
+        assertThat(result.getFirstRowCaseReference(), is("SCIV00001"));
+    }
+
+    @Test
     void convertReportsAnInvalidDefendantTypeWithoutReadingTheIndividualOrOrganisationColumns() throws IOException {
         final String csv = buildCsv(Map.of(
                 SummonsProsecutionCsvColumns.DEFENDANT_TYPE, "PERSON",

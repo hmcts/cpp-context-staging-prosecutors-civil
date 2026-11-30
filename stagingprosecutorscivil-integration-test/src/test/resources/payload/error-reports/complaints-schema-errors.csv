@@ -1,0 +1,15 @@
+Reference,Error Type,Error Code,Field,Value
+SCIV00001,Case,REQUIRED_FIELD_MISSING,hearingDetails.timeOfHearing,
+SCIV00001,Case,INVALID_VALUE,prosecutingAuthority,GAAAA01X
+SCIV00002,Case,REQUIRED_FIELD_MISSING,hearingDetails.timeOfHearing,
+SCIV00002,Case,REQUIRED_FIELD_MISSING,case.summonsCode,
+SCIV00003,Case,REQUIRED_FIELD_MISSING,hearingDetails.timeOfHearing,
+SCIV00003,Case,INVALID_VALUE,case.summonsCode,X
+SCIV00004,Case,REQUIRED_FIELD_MISSING,hearingDetails.timeOfHearing,
+SCIV00004,Case,REQUIRED_FIELD_MISSING,hearingDetails.timeOfHearing,
+SCIV00004,Case,DUPLICATE_CASE_URN,case.urn,SCIV00004
+SCIV00006,Case,REQUIRED_FIELD_MISSING,hearingDetails.timeOfHearing,
+SCIV00006,Case,INCONSISTENT_VALUE,hearingDetails.courtHearingLocation,C01LY01
+SCIV00006,Case,INCONSISTENT_VALUE,hearingDetails.dateOfHearing,2022-03-11
+123e4567-e89b-12d3-a456-426614174001,Defendant,INVALID_DATE_FORMAT,defendant.individual.dateOfBirth,31/02/1990
+123e4567-e89b-12d3-a456-426614174004,Defendant,INVALID_VALUE,defendant.individual.observedEthnicity,7

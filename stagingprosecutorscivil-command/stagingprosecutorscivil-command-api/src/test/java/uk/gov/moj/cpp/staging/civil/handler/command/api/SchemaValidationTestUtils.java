@@ -6,6 +6,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import java.io.InputStream;
 import java.util.List;
 import java.util.Map;
+import java.util.stream.Collectors;
 
 import org.everit.json.schema.Schema;
 import org.everit.json.schema.ValidationException;
@@ -78,6 +79,22 @@ class SchemaValidationTestUtils {
                     "[" + description + "] Expected violation containing '" + fragment + "' but violations were:\n" +
                             String.join("\n", violations)
             );
+        }
+    }
+
+    /**
+     * Asserts the request has no violation mentioning {@code field}. Violations elsewhere are
+     * ignored, so a fixture shared between schemas (e.g. one missing a summons-only field) can still
+     * be used to check a single field's constraint.
+     */
+    static void assertNoViolationOn(Schema schema, JSONObject request, String field) {
+        try {
+            schema.validate(request);
+        } catch (ValidationException e) {
+            final List<String> onField = e.getAllMessages().stream()
+                    .filter(msg -> msg.contains(field))
+                    .collect(Collectors.toList());
+            assertTrue(onField.isEmpty(), "Expected no violation on '" + field + "' but got:\n" + String.join("\n", onField));
         }
     }
 

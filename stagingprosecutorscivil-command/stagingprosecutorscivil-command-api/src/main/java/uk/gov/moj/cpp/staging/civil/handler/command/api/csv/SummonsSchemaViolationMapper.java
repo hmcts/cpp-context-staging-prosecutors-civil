@@ -42,16 +42,19 @@ public final class SummonsSchemaViolationMapper {
     }
 
     /**
-     * @param schemaFailure the exception thrown by the schema validator
-     * @param convertedRows the rows behind {@code summons.prosecutionCases}, index for index
-     * @param summonsJson   the JSON that was validated, used to report each offending value as-is
+     * @param schemaFailure         the exception thrown by the schema validator
+     * @param convertedRows         the rows behind {@code summons.prosecutionCases}, index for index
+     * @param firstRowCaseReference row 1's {@code case.urn}, reported with submission-level
+     *                              violations even when row 1 itself did not convert
+     * @param summonsJson           the JSON that was validated, used to report each offending value as-is
      */
     public static List<ComplaintsFileValidationError> map(final Throwable schemaFailure,
                                                           final List<ConvertedRow> convertedRows,
+                                                          final String firstRowCaseReference,
                                                           final String summonsJson) {
         final ValidationException validationException = findValidationException(schemaFailure);
         if (validationException == null) {
-            return singletonList(new ComplaintsFileValidationError(FIRST_DATA_ROW, firstRowReference(convertedRows), null,
+            return singletonList(new ComplaintsFileValidationError(FIRST_DATA_ROW, firstRowCaseReference, null,
                     ComplaintsFileValidationError.INVALID_VALUE, null, "",
                     "Complaints file failed schema validation: " + schemaFailure.getMessage()));
         }
@@ -59,7 +62,7 @@ public final class SummonsSchemaViolationMapper {
         final JSONObject validatedJson = new JSONObject(summonsJson);
         final Set<ComplaintsFileValidationError> errors = new LinkedHashSet<>();
         for (final ValidationException violation : leavesOf(validationException)) {
-            errors.add(toError(violation, convertedRows, validatedJson));
+            errors.add(toError(violation, convertedRows, firstRowCaseReference, validatedJson));
         }
         return new ArrayList<>(errors);
     }
@@ -95,6 +98,7 @@ public final class SummonsSchemaViolationMapper {
 
     private static ComplaintsFileValidationError toError(final ValidationException violation,
                                                          final List<ConvertedRow> convertedRows,
+                                                         final String firstRowCaseReference,
                                                          final JSONObject validatedJson) {
         final String errorMessage = violation.getErrorMessage();
         final List<String> path = new ArrayList<>(pathSegments(violation.getPointerToViolation()));
@@ -118,7 +122,7 @@ public final class SummonsSchemaViolationMapper {
         } else {
             // submission-level fields (hearingDetails.*, prosecutingAuthority) are read from the first data row
             rowNumber = FIRST_DATA_ROW;
-            caseReference = firstRowReference(convertedRows);
+            caseReference = firstRowCaseReference;
             defendantReference = null;
             column = path.isEmpty() ? null : String.join(".", withoutIndexes(path));
         }
@@ -204,11 +208,5 @@ public final class SummonsSchemaViolationMapper {
                 .filter(segment -> !NUMERIC.matcher(segment).matches())
                 .forEach(named::add);
         return named;
-    }
-
-    private static String firstRowReference(final List<ConvertedRow> convertedRows) {
-        return !convertedRows.isEmpty() && convertedRows.get(0).getRowNumber() == FIRST_DATA_ROW
-                ? convertedRows.get(0).getCaseReference()
-                : null;
     }
 }

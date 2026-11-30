@@ -15,6 +15,15 @@
               "value": "CA03010"
             }
           ]
+        },
+        {
+          "code": "DATE_OF_HEARING_IN_THE_PAST",
+          "values": [
+            {
+              "key": "hearing.date.in.the.past",
+              "value": "2022-03-10"
+            }
+          ]
         }
       ]
     }

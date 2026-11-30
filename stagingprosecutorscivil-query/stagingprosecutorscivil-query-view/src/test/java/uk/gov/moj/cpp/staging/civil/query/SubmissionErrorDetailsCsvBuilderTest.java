@@ -53,6 +53,11 @@ public class SubmissionErrorDetailsCsvBuilderTest {
     }
 
     @Test
+    public void shouldReportTheHearingDateInThePastKeyAsTheDateOfHearingColumn() {
+        assertThat(buildFrom("hearing-date-in-the-past", true), is(expectedCsv("hearing-date-in-the-past")));
+    }
+
+    @Test
     public void shouldLeaveTemplateColumnKeysFromSchemaErrorsUnchanged() {
         assertThat(buildFrom("schema-error-column-keys", true), is(expectedCsv("schema-error-column-keys")));
     }
