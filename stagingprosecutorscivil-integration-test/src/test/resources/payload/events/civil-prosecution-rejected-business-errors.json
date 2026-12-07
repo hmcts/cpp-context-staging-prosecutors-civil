@@ -2,7 +2,22 @@
   "caseId": "%CASE_ID%",
   "externalId": "%SUBMISSION_ID%",
   "channel": "CIVIL",
-  "caseErrors": [],
+  "caseErrors": [
+    {
+      "prosecutorCaseReference": "SCIV11111",
+      "problems": [
+        {
+          "code": "DUPLICATED_PROSECUTION",
+          "values": [
+            {
+              "key": "prosecutorCaseReference",
+              "value": "SCIV11111"
+            }
+          ]
+        }
+      ]
+    }
+  ],
   "defendantErrors": [
     {
       "prosecutorDefendantReference": "123e4567-e89b-12d3-a456-426614174000",

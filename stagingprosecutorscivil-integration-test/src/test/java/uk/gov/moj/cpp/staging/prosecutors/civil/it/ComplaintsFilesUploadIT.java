@@ -346,6 +346,7 @@ public class ComplaintsFilesUploadIT {
         pollForSubmissionWithAdditionalInfo(submissionId, SubmissionStatus.FAILED);
 
         // prosecutioncasefile's keys are reported as the template columns the user uploaded:
+        // prosecutorCaseReference -> case.urn,
         // offence_offenceCode -> offence.offenceDetails.cjsOffenceCode,
         // hearing.date.in.the.past -> hearingDetails.dateOfHearing
         assertThat(errorReportFor(submissionId), is(readExpectedCsv("payload/error-reports/complaints-business-errors.csv")));
