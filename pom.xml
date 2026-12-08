@@ -10,7 +10,7 @@
 
     <groupId>uk.gov.moj.cpp.staging.prosecutors.civil</groupId>
     <artifactId>stagingprosecutorscivil</artifactId>
-    <version>17.104.19-SNAPSHOT</version>
+    <version>17.104.19-CHD-2208-SNAPSHOT</version>
     <packaging>pom</packaging>
     <name>stagingprosecutorscivil</name>
 
@@ -24,7 +24,7 @@
         <prosecutioncasefile.version>17.0.104</prosecutioncasefile.version>
         <referencedata.version>17.104.149</referencedata.version>
         <usersgroups.version>25.104.52</usersgroups.version>
-        <coredomain.version>17.104.6</coredomain.version>
+        <coredomain.version>17.104.7-CHD-2208-SNAPSHOT</coredomain.version>
         <liquibase.core.version>3.6.1</liquibase.core.version>
         <jgitflow.maven.developBranchName>main</jgitflow.maven.developBranchName>
     </properties>
