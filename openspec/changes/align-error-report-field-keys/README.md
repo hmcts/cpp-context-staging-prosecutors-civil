@@ -1,7 +1,8 @@
 # align-error-report-field-keys
 
-**Status: in progress - decisions agreed 2026-11-20 (see `proposal.md` > Decisions); implementation done and verified
-(unit + integration tests pass).**
+**Status: complete - decisions agreed 2026-11-20 (see `proposal.md` > Decisions); implementation done and verified
+(unit + integration tests pass). Follow-up CAD-2042 (2026-12-08) maps prosecutioncasefile's `prosecutorCaseReference` key
+to `case.urn` (`tasks.md` > 6).**
 
 Make the `Field` column of the submission error report CSV use one naming style, whichever
 validation produced the error. Schema errors (raised in stagingcivil) show CSV template column
