@@ -1,4 +1,20 @@
 {
+  "caseErrors": [
+    {
+      "prosecutorCaseReference": "TFL1234567",
+      "problems": [
+        {
+          "code": "DUPLICATED_PROSECUTION",
+          "values": [
+            {
+              "key": "prosecutorCaseReference",
+              "value": "TFL1234567"
+            }
+          ]
+        }
+      ]
+    }
+  ],
   "defendantErrors": [
     {
       "prosecutorDefendantReference": "D1",

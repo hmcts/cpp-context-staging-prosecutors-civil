@@ -38,3 +38,7 @@
 
 - [x] 5.1 `mvn clean install`
 - [x] 5.2 `./runIntegrationTests.sh` (Docker + `CPP_DOCKER_DIR`)
+
+## 6. Follow-up: new prosecutioncasefile keys
+
+- [x] 6.1 Map `prosecutorCaseReference` -> `case.urn` (inline key of `DUPLICATED_PROSECUTION`, raised by prosecutioncasefile's `CaseUrnAlreadyExistsValidationRule`, CAD-1997 on `team/civil-bulk`); added to `KNOWN_PROSECUTION_CASE_FILE_KEYS`, the `prosecution-case-file-keys` error-report fixture, and the ITs: `ComplaintsFilesUploadIT` (reported as `case.urn`) and `SubmissionErrorDetailsCsvIT` (JSON API, raw key kept)
