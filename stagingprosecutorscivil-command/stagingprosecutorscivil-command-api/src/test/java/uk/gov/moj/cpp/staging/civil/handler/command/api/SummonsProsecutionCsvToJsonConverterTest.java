@@ -136,7 +136,7 @@ class SummonsProsecutionCsvToJsonConverterTest {
         assertEquals("A", prosecutionCase.getSummonsCode());
         assertEquals("ST", prosecutionCase.getCaseMarker());
         assertEquals("REF-2022-001", prosecutionCase.getRelatedReferenceNumber());
-        assertEquals("PAY-2022-001", prosecutionCase.getPaymentReference());
+        assertEquals("PAY2022001", prosecutionCase.getPaymentReference());
         assertEquals(1, prosecutionCase.getDefendants().size());
 
         final Defendant defendant = prosecutionCase.getDefendants().get(0);
@@ -230,7 +230,7 @@ class SummonsProsecutionCsvToJsonConverterTest {
         assertEquals("C", secondCase.getSummonsCode());
         assertEquals("ST3", secondCase.getCaseMarker());
         assertEquals("REF-2022-003", secondCase.getRelatedReferenceNumber());
-        assertEquals("PAY-2022-003", secondCase.getPaymentReference());
+        assertEquals("PAY2022003", secondCase.getPaymentReference());
         assertEquals(1, secondCase.getDefendants().size());
 
         final Defendant minorDefendant = secondCase.getDefendants().get(0);
@@ -262,7 +262,7 @@ class SummonsProsecutionCsvToJsonConverterTest {
         assertEquals("B", thirdCase.getSummonsCode());
         assertEquals("ST2", thirdCase.getCaseMarker());
         assertEquals("REF-2022-002", thirdCase.getRelatedReferenceNumber());
-        assertEquals("PAY-2022-002", thirdCase.getPaymentReference());
+        assertEquals("PAY2022002", thirdCase.getPaymentReference());
         assertEquals(1, thirdCase.getDefendants().size());
 
         final Defendant organisationDefendant = thirdCase.getDefendants().get(0);

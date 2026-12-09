@@ -39,7 +39,8 @@
     "paymentReference": {
       "type": "string",
       "description": "Case payment reference",
-      "maxLength": 36
+      "maxLength": 37,
+      "pattern": "^[A-Za-z0-9]+$"
     },
     "summonsCode": {
       "$ref": "http://cpp.moj.gov.uk/staging/prosecutors/json/schemas/summons-code.json"
