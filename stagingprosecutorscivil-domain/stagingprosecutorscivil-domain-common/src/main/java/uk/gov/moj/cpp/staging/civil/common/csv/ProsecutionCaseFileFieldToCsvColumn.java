@@ -89,6 +89,7 @@ public final class ProsecutionCaseFileFieldToCsvColumn {
 
         // case
         mapping.put("prosecutorCaseReference", CASE_URN); // inline key of DUPLICATED_PROSECUTION (CaseUrnAlreadyExistsValidationRule)
+        mapping.put("urn", CASE_URN); // inline key of DUPLICATED_PROSECUTION (ProsecutionCaseFile duplicate guard, RejectGroupCaseHandler)
         mapping.put("summonsCode", CASE_SUMMONS_CODE);
         mapping.put("caseMarkers", CASE_CASE_MARKER);
 

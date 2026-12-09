@@ -53,7 +53,7 @@ class ProsecutionCaseFileFieldToCsvColumnTest {
             // inline keys in validation rules
             "offenceCode", "offenceSequenceNo", "dateOfBirth", "dob", "chargeDate", "offenceInEffectDates",
             "daysOverdue", "referralReasonId", "caseInSession", "groupProsecutions.size", "hearing.date.in.the.past",
-            "prosecutorCaseReference");
+            "prosecutorCaseReference", "urn");
 
     /**
      * Keys with no complaints-template column; the error report shows them unchanged.
@@ -114,6 +114,8 @@ class ProsecutionCaseFileFieldToCsvColumnTest {
                 ProsecutionCaseFileFieldToCsvColumn.toCsvColumn("DATE_OF_HEARING_IN_THE_PAST", "hearing.date.in.the.past"));
         assertEquals(Optional.of(SummonsProsecutionCsvColumns.CASE_URN),
                 ProsecutionCaseFileFieldToCsvColumn.toCsvColumn("DUPLICATED_PROSECUTION", "prosecutorCaseReference"));
+        assertEquals(Optional.of(SummonsProsecutionCsvColumns.CASE_URN),
+                ProsecutionCaseFileFieldToCsvColumn.toCsvColumn("DUPLICATED_PROSECUTION", "urn"));
     }
 
     @Test
