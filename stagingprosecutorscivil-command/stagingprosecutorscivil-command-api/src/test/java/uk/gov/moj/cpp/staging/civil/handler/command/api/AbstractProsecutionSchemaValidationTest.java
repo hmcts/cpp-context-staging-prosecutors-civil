@@ -119,6 +119,13 @@ abstract class AbstractProsecutionSchemaValidationTest extends SchemaValidationT
                 .set("W1", PG_INDIVIDUAL + ".selfDefinedEthnicity").build(), "selfDefinedEthnicity");
     }
 
+    @DisplayName("paymentReference A37: alphanumeric values up to 37 characters are accepted")
+    @ParameterizedTest(name = "paymentReference {0}")
+    @ValueSource(strings = {"A", "PAYREF123", "pay2022001", "PAY1234567890123456789012345678901234"})
+    void testPaymentReferenceA37ValuesAreAccepted(final String paymentReference) {
+        assertNoViolationOn(schema, base().set(paymentReference, PROSECUTION_CASE + ".paymentReference").build(), "paymentReference");
+    }
+
     @Test
     @DisplayName("Valid request with multiple defendants — schema places no upper bound on defendants array")
     void testValidMultipleDefendantsRequest() {
@@ -280,9 +287,21 @@ abstract class AbstractProsecutionSchemaValidationTest extends SchemaValidationT
                         base().set("ABCDEFGHIJK", PROSECUTION_CASE + ".caseMarker").build(),
                         List.of("caseMarker", "maxLength")),
                 Arguments.of(
-                        "paymentReference too long: 37 characters exceeds maxLength of 36",
-                        base().set("PAY12345678901234567890123456789012XX", PROSECUTION_CASE + ".paymentReference").build(),
+                        "paymentReference too long: 38 characters exceeds maxLength of 37 (A37)",
+                        base().set("PAY12345678901234567890123456789012XXX", PROSECUTION_CASE + ".paymentReference").build(),
                         List.of("paymentReference", "maxLength")),
+                Arguments.of(
+                        "paymentReference 'PAY-123' contains '-' — A37 allows only [A-Za-z0-9]",
+                        base().set("PAY-123", PROSECUTION_CASE + ".paymentReference").build(),
+                        List.of("paymentReference", "does not match pattern")),
+                Arguments.of(
+                        "paymentReference 'PAY 123' contains a space — A37 allows only [A-Za-z0-9]",
+                        base().set("PAY 123", PROSECUTION_CASE + ".paymentReference").build(),
+                        List.of("paymentReference", "does not match pattern")),
+                Arguments.of(
+                        "paymentReference 'PAY#123' contains '#' — A37 allows only [A-Za-z0-9]",
+                        base().set("PAY#123", PROSECUTION_CASE + ".paymentReference").build(),
+                        List.of("paymentReference", "does not match pattern")),
                 Arguments.of(
                         "summonsCode too long: 'AB' has 2 characters — maxLength is 1",
                         base().set("AB", PROSECUTION_CASE + ".summonsCode").build(),
