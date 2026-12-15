@@ -112,6 +112,13 @@ abstract class AbstractProsecutionSchemaValidationTest extends SchemaValidationT
                 .set(observedEthnicity, PG_INDIVIDUAL + ".observedEthnicity").build(), "observedEthnicity");
     }
 
+    @DisplayName("individual: self-defined ethnicity code of up to 2 characters is accepted")
+    @ParameterizedTest(name = "ethnicity {0}")
+    @ValueSource(strings = {"W", "W1", "NS"})
+    void testIndividualEthnicityUpToTwoCharactersIsAccepted(final String ethnicity) {
+        assertNoViolationOn(schema, base().set(ethnicity, INDIVIDUAL + ".ethnicity").build(), "ethnicity");
+    }
+
     @Test
     @DisplayName("parentGuardian individual: selfDefinedEthnicity of 2 characters is accepted")
     void testParentGuardianSelfDefinedEthnicityOfTwoCharactersIsAccepted() {
@@ -471,6 +478,14 @@ abstract class AbstractProsecutionSchemaValidationTest extends SchemaValidationT
                         "individual: observedEthnicity -1 is below the minimum of 0",
                         base().set(-1, INDIVIDUAL + ".observedEthnicity").build(),
                         List.of("observedEthnicity", "is not greater or equal to 0")),
+                Arguments.of(
+                        "individual: ethnicity 'W12' has 3 characters — maxLength is 2",
+                        base().set("W12", INDIVIDUAL + ".ethnicity").build(),
+                        List.of("ethnicity", "maxLength")),
+                Arguments.of(
+                        "individual: ethnicity 'White British' (description instead of code) exceeds maxLength of 2",
+                        base().set("White British", INDIVIDUAL + ".ethnicity").build(),
+                        List.of("ethnicity", "maxLength")),
 
                 // optional name-details fields — length constraints
                 Arguments.of(

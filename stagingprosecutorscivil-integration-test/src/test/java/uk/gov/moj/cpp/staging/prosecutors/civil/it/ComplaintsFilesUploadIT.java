@@ -310,6 +310,8 @@ public class ComplaintsFilesUploadIT {
         //               prosecutingAuthority error must still carry row 1's case URN
         //   row 2     - case.summonsCode blank
         //   row 3     - case.summonsCode X (not an allowed value)
+        //             - defendant.individual.ethnicity 'White British' (maxLength 2, e.g. W1); on row 3
+        //               because rows that fail conversion (rows 1 and 2) are not schema-validated
         //   row 4     - defendant.individual.observedEthnicity 7 (allowed 0-6)
         //   row 5     - case.urn repeats row 4's (so rows 4 and 5 both appear as SCIV00004 in the report)
         //   row 6     - hearingDetails.courtHearingLocation and dateOfHearing differ from row 1's

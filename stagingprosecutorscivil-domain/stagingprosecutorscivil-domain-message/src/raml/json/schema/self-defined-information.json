@@ -21,6 +21,7 @@
     "ethnicity": {
       "type": "string",
       "description": "Ethnicity Self Defined Code",
+      "maxLength": 2,
       "pattern": "^(W1|W2|W9|M1|M2|M3|M9|A1|A2|A3|A9|B1|B2|B9|O1|O9|NS)$"
     }
   },

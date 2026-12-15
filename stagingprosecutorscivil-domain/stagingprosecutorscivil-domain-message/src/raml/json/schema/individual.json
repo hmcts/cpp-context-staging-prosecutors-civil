@@ -41,7 +41,8 @@
     },
     "ethnicity": {
       "type": "string",
-      "description": "Ethnicity Self Defined Code"
+      "description": "Ethnicity Self Defined Code",
+      "maxLength": 2
     },
     "driverNumber": {
       "type": "string",

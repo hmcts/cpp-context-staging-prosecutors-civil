@@ -172,7 +172,7 @@ class SummonsProsecutionCsvToJsonConverterTest {
         assertEquals(Gender.NUMBER_1, defendant.getIndividual().getGender());
         assertEquals("Electrician", defendant.getIndividual().getOccupation());
         assertEquals(new BigDecimal("3"), defendant.getIndividual().getObservedEthnicity());
-        assertEquals("White British", defendant.getIndividual().getEthnicity());
+        assertEquals("W1", defendant.getIndividual().getEthnicity());
         assertEquals("ANDER123456AB9CD", defendant.getIndividual().getDriverNumber());
         assertEquals("Welsh interpreter required", defendant.getIndividual().getLanguageRequirement());
         assertEquals("Wheelchair access needed", defendant.getIndividual().getSpecificRequirements());
