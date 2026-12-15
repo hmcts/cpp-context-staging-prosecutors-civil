@@ -264,7 +264,7 @@ public class Prosecutors {
                 .withContactDetails(prosecutorsContactDetails())
                 .withDateOfBirth(LocalDate.now())
                 .withDriverNumber(("Driver Number"))
-                .withEthnicity(("Ethnicity"))
+                .withEthnicity(("W1"))
                 .withGender(Gender.NUMBER_1)
                 .withNameDetails(prosecutorsNameDetails())
                 .withNationalInsuranceNumber(("National Insurance Number"))
